@@ -40,12 +40,12 @@ IPAD_SIZE = DEVICES["ipad_13_inch"]
 ANDROID_SIZE = (1080, 2400)
 DEVICE_PAGES = {
     "iphone_dynamic_island_medium": (
-        ("01_home.jpg.png", "01_home.png", "PNG", ANDROID_SIZE, HOME),
+        ("01_home.png", "01_home.png", "PNG", ANDROID_SIZE, HOME),
         ("02_missions.jpg", "02_missions.png", "JPEG", IPHONE_SIZE, MISSIONS),
-        ("Screenshot_20261206_190035.png", "03_celebration.png", "PNG", ANDROID_SIZE, CELEBRATION),
-        ("03_town.jpg", "04_town.png", "JPEG", IPHONE_SIZE, TOWN),
-        ("Screenshot_20261206_185836.png", "05_conversation.png", "PNG", ANDROID_SIZE, CONVERSATION),
-        ("04_history.jpg", "06_history.png", "JPEG", IPHONE_SIZE, HISTORY),
+        ("03_celebration.png", "03_celebration.png", "PNG", ANDROID_SIZE, CELEBRATION),
+        ("04_town.jpg", "04_town.png", "JPEG", IPHONE_SIZE, TOWN),
+        ("05_conversation.png", "05_conversation.png", "PNG", ANDROID_SIZE, CONVERSATION),
+        ("06_history.jpg", "06_history.png", "JPEG", IPHONE_SIZE, HISTORY),
     ),
     "ipad_13_inch": tuple(
         (page[0], Path(page[0]).with_suffix(".png").name, "JPEG", IPAD_SIZE, page)

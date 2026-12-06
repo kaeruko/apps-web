@@ -7,7 +7,7 @@
       "files": [
         {
           "page": "home",
-          "file": "01_home.jpg",
+          "file": "99_home_ios_original.jpg",
           "width": 1206,
           "height": 2622,
           "bytes": 913217
@@ -21,17 +21,40 @@
         },
         {
           "page": "town",
-          "file": "03_town.jpg",
+          "file": "04_town.jpg",
           "width": 1206,
           "height": 2622,
           "bytes": 846361
         },
         {
           "page": "history",
-          "file": "04_history.jpg",
+          "file": "06_history.jpg",
           "width": 1206,
           "height": 2622,
           "bytes": 549900
+        }
+      ],
+      "android_preview_sources": [
+        {
+          "page": "home",
+          "file": "01_home.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 4208809
+        },
+        {
+          "page": "celebration",
+          "file": "03_celebration.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 3965603
+        },
+        {
+          "page": "conversation",
+          "file": "05_conversation.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 1878445
         }
       ]
     },
