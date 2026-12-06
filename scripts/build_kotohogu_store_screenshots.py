@@ -14,6 +14,7 @@ REGULAR = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
 DEVICES = {
     "iphone_dynamic_island_medium": (1206, 2622),
     "ipad_13_inch": (2064, 2752),
+    "android": (1080, 1920),
 }
 # Original screenshots remain untouched, and no invented in-app UI is added.
 PAGES = (
@@ -46,6 +47,17 @@ DEVICE_PAGES = {
         ("04_town.jpg", "04_town.png", "JPEG", IPHONE_SIZE, TOWN),
         ("05_conversation.png", "05_conversation.png", "PNG", ANDROID_SIZE, CONVERSATION),
         ("06_history.jpg", "06_history.png", "JPEG", IPHONE_SIZE, HISTORY),
+    ),
+    "android": tuple(
+        (name, name, "PNG", ANDROID_SIZE, page)
+        for name, page in (
+            ("01_home.png", HOME),
+            ("02_missions.png", MISSIONS),
+            ("03_celebration.png", CELEBRATION),
+            ("04_town.png", TOWN),
+            ("05_conversation.png", CONVERSATION),
+            ("06_history.png", HISTORY),
+        )
     ),
     "ipad_13_inch": tuple(
         (page[0], Path(page[0]).with_suffix(".png").name, "JPEG", IPAD_SIZE, page)
@@ -98,7 +110,7 @@ def flower(draw, x, y, r, color):
     p = r*.17
     draw.ellipse((x-p,y-p,x+p,y+p), fill="#fff9ed")
 
-def render(original, size, page):
+def render(original, size, page, *, compact=False):
     name, tag, lines, subtitle, top, bottom, accent = page
     w, h = size
     a, b = rgb(top), rgb(bottom)
@@ -112,24 +124,33 @@ def render(original, size, page):
                   (.94,.42,.034),(.045,.67,.036),(.96,.79,.028),(.07,.94,.023)):
         flower(d, w*x, h*y, w*r, bottom)
     ink = "#623323"
-    label = font(FONT, round(min(w*.037,h*.029)))
-    label_width = d.textbbox((0,0),tag,font=label)[2] + round(w*.09)
-    cy = round(h*.034)
-    pill_h = round(h*.036)
-    d.rounded_rectangle((round((w-label_width)/2),cy-pill_h//2,
-                         round((w+label_width)/2),cy+pill_h//2),
-                        radius=pill_h//2, fill=accent)
-    centered(d,tag,w/2,cy,label,"#fffdf6")
-    headline = fit(d, lines, round(min(w*.09,h*.059)), round(w*.91))
-    step = round(headline.size*1.25)
-    center_y = round(h*.113)
-    for i,line in enumerate(lines):
-        centered(d,line,w/2,center_y + (i-.5)*step,headline,ink)
-    sub = fit(d, (subtitle,), round(min(w*.038,h*.028)), round(w*.90), REGULAR)
-    centered(d,subtitle,w/2,round(h*.202),sub,ink)
+    if compact:
+        # Google Play: keep the headline within the top 14% and maximize the UI.
+        headline = fit(d, lines, round(min(w*.075, h*.039)), round(w*.92))
+        step = round(headline.size*1.18)
+        for i, line in enumerate(lines):
+            centered(d, line, w/2, h*.073 + (i-.5)*step, headline, ink)
+        box_y = round(h*.15)
+        box_h = round(h*.83)
+    else:
+        box_y = round(h*.247)
+        box_h = round(h*.73)
+        label = font(FONT, round(min(w*.037,h*.029)))
+        label_width = d.textbbox((0,0),tag,font=label)[2] + round(w*.09)
+        cy = round(h*.034)
+        pill_h = round(h*.036)
+        d.rounded_rectangle((round((w-label_width)/2),cy-pill_h//2,
+                             round((w+label_width)/2),cy+pill_h//2),
+                            radius=pill_h//2, fill=accent)
+        centered(d,tag,w/2,cy,label,"#fffdf6")
+        headline = fit(d, lines, round(min(w*.09,h*.059)), round(w*.91))
+        step = round(headline.size*1.25)
+        center_y = round(h*.113)
+        for i,line in enumerate(lines):
+            centered(d,line,w/2,center_y + (i-.5)*step,headline,ink)
+        sub = fit(d, (subtitle,), round(min(w*.038,h*.028)), round(w*.90), REGULAR)
+        centered(d,subtitle,w/2,round(h*.202),sub,ink)
     # Scale entire screenshot uniformly without cropping, overlaying or reconstructing it.
-    box_y = round(h*.247)
-    box_h = round(h*.73)
     box_w = round(box_h*w/h)
     scale = min(box_w/original.width, box_h/original.height)
     screen_w = round(original.width*scale)
@@ -172,9 +193,11 @@ def main():
         dest.mkdir(parents=True)
         for source, output, expected_format, expected_size, page in DEVICE_PAGES[device]:
             im = load_source(SOURCE/device/source, expected_format, expected_size)
-            result = render(im,size,page)
+            result = render(im,size,page,compact=(device == "android"))
             path=dest/output
             result.save(path,format="PNG",optimize=True)
+            if device == "android" and path.stat().st_size > 8_000_000:
+                raise ValueError(f"{path}: exceeds Google Play 8 MB limit")
             with Image.open(path) as check:
                 if check.format!="PNG" or check.mode!="RGB" or check.size!=size:
                     raise ValueError(f"Incorrect output {path}: {check.format} {check.mode} {check.size}")

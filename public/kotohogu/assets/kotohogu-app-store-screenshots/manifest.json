@@ -90,6 +90,57 @@
           "bytes": 515038
         }
       ]
+    },
+    "android": {
+      "note": "Android phone screenshots; missions capture from October 2026, other screens from December 2026.",
+      "marketing_output": {
+        "width": 1080,
+        "height": 1920
+      },
+      "files": [
+        {
+          "page": "home",
+          "file": "01_home.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 4208809
+        },
+        {
+          "page": "missions",
+          "file": "02_missions.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 2382448
+        },
+        {
+          "page": "celebration",
+          "file": "03_celebration.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 3965603
+        },
+        {
+          "page": "town",
+          "file": "04_town.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 4906447
+        },
+        {
+          "page": "conversation",
+          "file": "05_conversation.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 1878445
+        },
+        {
+          "page": "history",
+          "file": "06_history.png",
+          "width": 1080,
+          "height": 2400,
+          "bytes": 1565324
+        }
+      ]
     }
   }
 }

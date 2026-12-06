@@ -10,3 +10,9 @@ AppleのPNGアルファチャンネル制限を避けるため、JPEG形式で�
 生成スクリプトでは iPhoneサイズのプレビューを6枚、iPad用を従来どおり4枚生成します。
 01_home.png、03_celebration.png、05_conversation.png は Android 実画面（1080 x 2400 PNG）です。iPhone用の正式な提出素材ではなく、構成確認用の仮素材として使用します。
 元のiOS JPEGは変更していません。App Storeへの提出前に、最新のiOS実画面へ差し替えてください。
+
+Google Play向け:
+android フォルダーの 01_home.png ～ 06_history.png は Android 実画面の原本です。
+ミッションは2026年10月の撮影素材、その他は2026年12月の撮影素材を使用しています。
+生成スクリプトは android/ に 1080 x 1920（9:16）、RGB PNGのマーケティング画像を6枚生成します。実画面の縦横比を維持し、見出しを上部に配置します。
+Google Playへの登録前に生成画像を確認してください。
