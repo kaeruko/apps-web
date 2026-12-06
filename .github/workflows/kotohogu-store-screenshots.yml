@@ -1,0 +1,31 @@
+name: Kotohogu App Store marketing screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/build_kotohogu_store_screenshots.py
+      - .github/workflows/kotohogu-store-screenshots.yml
+      - public/kotohogu/assets/kotohogu-app-store-screenshots/**
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install image tools and Japanese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk python3-pil
+      - name: Compose and validate 8 images
+        run: |
+          /usr/bin/python3 scripts/build_kotohogu_store_screenshots.py --output store-marketing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kotohogu-store-marketing-screenshots
+          path: store-marketing/
+          if-no-files-found: error
