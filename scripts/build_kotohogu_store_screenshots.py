@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create Japanese App Store marketing images from the exact checked-in screenshots."""
+"""Create marketing previews from the exact checked-in screenshots."""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +26,49 @@ PAGES = (
     ("04_history.jpg", "振り返り", ("できたことを", "カレンダーで振り返る"),
      "毎日できなくても大丈夫。あなたのペースで。", "#fff6e9", "#f1d9c2", "#935131"),
 )
+
+# iPhone-size previews use three explicitly selected Android captures.
+# iPad retains its four native screenshots until new iPad captures exist.
+# Each entry declares its source, output, format, dimensions and copy.
+HOME, MISSIONS, TOWN, HISTORY = PAGES
+CELEBRATION = ("celebration", "できた！", ("みんなが拍手して", "お祝い！"),
+               "小さな達成も、まちのみんなが祝ってくれる。", "#fff5e4", "#f3d0bd", "#a35b32")
+CONVERSATION = ("conversation", "仲間との会話", ("個性豊かな仲間と", "おしゃべりしよう"),
+                "まちを歩いて、いろんな仲間に出会おう。", "#f3f1fa", "#ded4ec", "#76548e")
+IPHONE_SIZE = DEVICES["iphone_dynamic_island_medium"]
+IPAD_SIZE = DEVICES["ipad_13_inch"]
+ANDROID_SIZE = (1080, 2400)
+DEVICE_PAGES = {
+    "iphone_dynamic_island_medium": (
+        ("01_home.jpg.png", "01_home.png", "PNG", ANDROID_SIZE, HOME),
+        ("02_missions.jpg", "02_missions.png", "JPEG", IPHONE_SIZE, MISSIONS),
+        ("Screenshot_20261206_190035.png", "03_celebration.png", "PNG", ANDROID_SIZE, CELEBRATION),
+        ("03_town.jpg", "04_town.png", "JPEG", IPHONE_SIZE, TOWN),
+        ("Screenshot_20261206_185836.png", "05_conversation.png", "PNG", ANDROID_SIZE, CONVERSATION),
+        ("04_history.jpg", "06_history.png", "JPEG", IPHONE_SIZE, HISTORY),
+    ),
+    "ipad_13_inch": tuple(
+        (page[0], Path(page[0]).with_suffix(".png").name, "JPEG", IPAD_SIZE, page)
+        for page in PAGES
+    ),
+}
+
+def load_source(path, expected_format, expected_size):
+    with Image.open(path) as im:
+        if im.format != expected_format or im.size != expected_size:
+            raise ValueError(
+                f"{path}: expected {expected_format} {expected_size}, "
+                f"got {im.format} {im.mode} {im.size}"
+            )
+        im.load()
+        if im.mode == "RGB":
+            return im.copy()
+        # Opaque RGBA PNGs are explicitly supported; no transparency is discarded.
+        if expected_format == "PNG" and im.mode == "RGBA":
+            if im.getchannel("A").getextrema() == (255, 255):
+                return im.convert("RGB")
+            raise ValueError(f"{path}: PNG contains non-opaque pixels")
+        raise ValueError(f"{path}: unsupported mode {im.mode} for {expected_format}")
 
 def rgb(s):
     return tuple(int(s[i:i+2], 16) for i in (1, 3, 5))
@@ -85,10 +128,14 @@ def render(original, size, page):
     sub = fit(d, (subtitle,), round(min(w*.038,h*.028)), round(w*.90), REGULAR)
     centered(d,subtitle,w/2,round(h*.202),sub,ink)
     # Scale entire screenshot uniformly without cropping, overlaying or reconstructing it.
-    y = round(h*.247)
-    screen_h = round(h*.73)
-    screen_w = round(screen_h*w/h)
+    box_y = round(h*.247)
+    box_h = round(h*.73)
+    box_w = round(box_h*w/h)
+    scale = min(box_w/original.width, box_h/original.height)
+    screen_w = round(original.width*scale)
+    screen_h = round(original.height*scale)
     x = (w-screen_w)//2
+    y = box_y + (box_h-screen_h)//2
     frame = max(6,round(w*.009))
     shadow = Image.new("RGBA",size)
     sd = ImageDraw.Draw(shadow)
@@ -113,20 +160,20 @@ def main():
     if args.output.exists():
         raise FileExistsError(f"Output must be a new directory: {args.output}")
     # Validate every input before any output is written.
-    for device,size in DEVICES.items():
-        for page in PAGES:
-            path=SOURCE/device/page[0]
-            with Image.open(path) as im:
-                if im.format!="JPEG" or im.mode!="RGB" or im.size!=size:
-                    raise ValueError(f"{path}: expected JPEG RGB {size}, got {im.format} {im.mode} {im.size}")
-                im.load()
+    if DEVICE_PAGES.keys() != DEVICES.keys():
+        raise ValueError("Device and page definitions do not match")
+    for device, pages in DEVICE_PAGES.items():
+        if len({entry[1] for entry in pages}) != len(pages):
+            raise ValueError(f"Duplicate output names for {device}")
+        for source, output, expected_format, expected_size, page in pages:
+            load_source(SOURCE/device/source, expected_format, expected_size)
     for device,size in DEVICES.items():
         dest=args.output/device
         dest.mkdir(parents=True)
-        for page in PAGES:
-            with Image.open(SOURCE/device/page[0]) as im:
-                result=render(im,size,page)
-            path=dest/Path(page[0]).with_suffix(".png")
+        for source, output, expected_format, expected_size, page in DEVICE_PAGES[device]:
+            im = load_source(SOURCE/device/source, expected_format, expected_size)
+            result = render(im,size,page)
+            path=dest/output
             result.save(path,format="PNG",optimize=True)
             with Image.open(path) as check:
                 if check.format!="PNG" or check.mode!="RGB" or check.size!=size:
@@ -134,8 +181,9 @@ def main():
                 check.verify()
             print(f"{path}: {size[0]} x {size[1]}")
     count=len(list(args.output.rglob("*.png")))
-    if count != len(DEVICES)*len(PAGES):
-        raise RuntimeError(f"Expected 8 PNGs, got {count}")
+    expected_count = sum(len(pages) for pages in DEVICE_PAGES.values())
+    if count != expected_count:
+        raise RuntimeError(f"Expected {expected_count} PNGs, got {count}")
 
 if __name__=="__main__":
     main()
