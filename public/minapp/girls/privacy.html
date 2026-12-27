@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="みんアプGirlsのプライバシーポリシーです。">
+  <link rel="canonical" href="https://cloxs.jp/minapp/girls/privacy.html">
+  <title>プライバシーポリシー | みんアプGirls</title>
+  <!-- Static copy of kaeruko/minapp backend/src/hosted_legal.py at 0ce82ae16be3c4aa5cba423bb122cde1f4cebb95.
+       Version: hosted-privacy-2026-09-06. Keep policy body and version in sync with Hosted source. -->
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff9fc; color: #332d35; font-family: system-ui, sans-serif; line-height: 1.8; }
+    main { width: min(880px, calc(100% - 32px)); margin: 2rem auto; }
+    article { background: white; border: 1px solid #e8d7e3; border-radius: 18px; padding: clamp(18px, 5vw, 48px); overflow-wrap: anywhere; }
+    h1 { margin-top: 0; font-size: clamp(1.35rem, 4vw, 1.9rem); line-height: 1.4; }
+    h2 { margin-top: 1.6em; font-size: 1.2rem; }
+    p { white-space: pre-line; }
+    a { color: #78416c; text-underline-offset: 3px; }
+    footer { text-align: center; margin: 1.5rem; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="./index.html">みんアプGirls</a></p>
+    <article>
+      <h1>みんアプ Hosted プライバシーポリシー / Privacy Policy</h1>
+      <p>発効日: 2026-09-06</p>
+      <h2>1. 取得・処理する情報</h2>
+      <p>みんアプ Hosted では、サービス提供に必要な範囲で、ログインID、内部ユーザーID、認証システム上の識別子、リカバリーコードのハッシュ、利用者が任意で紐づけたメールアドレスと確認状態、アプリのメタデータ、Runtime state、利用者がアップロード・公開したコンテンツ、規約同意versionと同意時刻を処理します。グループ機能を利用する場合は、グループ所属情報も処理します。</p>
+      <p>不正利用対策では、IPアドレス等のネットワーク情報とログインIDをレート制限判定に使用します。レート制限用DynamoDBキーにはIPアドレスやログインIDの平文を保存せず、テナント固有の名前空間を含めてSHA-256でハッシュ化した値を保存します。</p>
+      <h2>2. Hosted登録で必須としない情報</h2>
+      <p>現在のHosted登録では、メールアドレス、電話番号、実名、生年月日を必須情報として要求しません。メールアドレスは利用者が設定から任意で紐づけた場合に限り、確認コードによる本人確認を行って保存します。現在の実装ではメールアドレスをログインIDとして使用しません。</p>
+      <h2>3. 利用目的</h2>
+      <p>取得・処理した情報は、本人認証、アカウント復旧、利用者が指定したメールアドレスの確認とアカウントへの紐づけ、アプリ実行と状態保存、コンテンツ提供、不正利用・迷惑行為の防止、セキュリティ対応、障害調査、サービス運用のために利用します。グループ機能を利用する場合は、グループ内での共有とメンバー管理にも利用します。</p>
+      <h2>4. 外部サービス・クラウド基盤</h2>
+      <p>サービス基盤としてAmazon Web Services (AWS) の認証、データベース、ストレージ、API、ログ等のサービスを利用します。これらの事業者はサービス提供に必要な範囲でデータを処理する場合があります。</p>
+      <h2>5. 保存期間と削除</h2>
+      <p>アカウント情報はサービス利用中に保存し、アカウント削除処理ではCognitoアカウントおよびHostedユーザープロファイル等を削除します。グループやアプリに属するデータは、所有関係や削除操作に応じて削除されます。レート制限カウンターはTTLによる自動削除対象です。運用ログやバックアップ等は、セキュリティ・障害対応に必要な限定期間、基盤の設定に従って残る場合があります。</p>
+      <h2>6. 安全管理</h2>
+      <p>認証情報やAWS credentialsを子アプリのJavaScriptへ直接渡さず、短命でスコープされたRuntime tokenを使用します。また、保存データの暗号化、アクセス制御、レート制限等を用いて不正アクセスのリスク低減に努めます。</p>
+      <h2>7. 未成年の利用</h2>
+      <p>適用される法令により保護者等の同意が必要な利用者は、必要な同意を得たうえで利用してください。現在のHosted登録では年齢や生年月日そのものを収集しません。</p>
+      <h2>8. ポリシーの変更</h2>
+      <p>本ポリシーを変更する場合は新しいversionを公開します。重要な変更で再同意が必要な場合は、サービス上で改めて同意を求めます。</p>
+      <h2>9. お問い合わせ</h2>
+      <p>プライバシーに関するお問い合わせ: mail@cloxs.jp</p>
+    </article>
+    <footer>© CLOXS LLC</footer>
+  </main>
+</body>
+</html>
