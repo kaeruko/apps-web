@@ -4,6 +4,7 @@
 Root-level image: one manga story per image.
 Subdirectory: one manga story, images ordered by natural filename order.
 titles.json: optional {"file:filename.png": "Title", "folder:directory": "Title"}.
+Story subdirectory captions.json: optional {"01.png": "Narration"}.
 """
 from __future__ import annotations
 
@@ -47,6 +48,24 @@ def image_files(folder: Path):
     )
 
 
+def read_captions(folder: Path, pages: list[Path]) -> dict[str, str]:
+    path = folder / "captions.json"
+    if not path.exists():
+        return {}
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Invalid captions file: " + str(path))
+    captions = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(captions, dict) or not all(
+        isinstance(key, str) and isinstance(value, str) and value.strip()
+        for key, value in captions.items()
+    ):
+        raise ValueError("captions.json must map image names to nonempty text: " + str(path))
+    unused = set(captions) - {page.name for page in pages}
+    if unused:
+        raise ValueError("Captions refer to missing images in " + str(folder) + ": " + ", ".join(sorted(unused)))
+    return captions
+
+
 def find_stories():
     if not MANGA.is_dir():
         raise FileNotFoundError("Manga folder is missing: " + str(MANGA))
@@ -64,11 +83,13 @@ def find_stories():
             if entry.suffix.lower() not in EXTENSIONS:
                 continue
             key, pages, fallback = "file:" + entry.name, [entry], entry.stem
+            captions = {}
         elif entry.is_dir():
             safe_name(entry.name)
             if any(child.is_dir() for child in entry.iterdir()):
                 raise ValueError("Nested story folders are not supported: " + str(entry))
             pages = image_files(entry)
+            captions = read_captions(entry, pages)
             if not pages:
                 continue
             key, fallback = "folder:" + entry.name, entry.name
@@ -83,7 +104,7 @@ def find_stories():
         title = custom.get(key, filename_title(fallback))
         if not title or len(title) > 100 or title != title.strip() or "\n" in title or "\r" in title:
             raise ValueError("Invalid title: " + key)
-        stories.append((title, pages))
+        stories.append((title, pages, captions))
 
     unused = set(custom) - found
     if unused:
@@ -91,7 +112,7 @@ def find_stories():
     return stories
 
 
-def story_html(title: str, pages: list[Path], number: int) -> str:
+def story_html(title: str, pages: list[Path], number: int, captions: dict[str, str]) -> str:
     """Render one image per reader page. The first page preserves each story's link."""
     title_html = html.escape(title, quote=True)
     blocks = []
@@ -103,12 +124,15 @@ def story_html(title: str, pages: list[Path], number: int) -> str:
         page_id = f"manga-{number:03d}" + (f"-page-{index:03d}" if index > 1 else "")
         hidden = "" if number == 1 and index == 1 else " hidden"
         loading = "eager" if number == 1 and index == 1 else "lazy"
-        subtitle = "読み切りまんが" if len(pages) == 1 else f"{index} / {len(pages)} ページ"
+        subtitle = "読み切りまんが" if len(pages) == 1 and not captions else f"{index} / {len(pages)} ページ"
+        narration = captions.get(page.name)
+        caption_html = (f'<p class="story-caption">{html.escape(narration)}</p>' if narration else "")
         blocks.append(
             f'<article class="reader-slide" id="{page_id}" '
             f'data-story="{number}" data-page="{index}"{hidden}>'
             f'<h3 class="reader-title">{title_html}</h3>'
             f'<p class="reader-sub">{subtitle}</p>'
+            f'{caption_html}'
             f'<figure class="story-page"><img loading="{loading}" '
             f'src="{url}" alt="{title_html}・{index}ページ目"></figure>'
             '</article>'
@@ -126,7 +150,7 @@ def main():
     if not stories:
         middle = '<p class="empty">まんがはただいま準備中。新しいお話を楽しみにしていてね。</p>'
     else:
-        middle = "\n".join(story_html(title, pages, i) for i, (title, pages) in enumerate(stories, 1))
+        middle = "\n".join(story_html(title, pages, i, captions) for i, (title, pages, captions) in enumerate(stories, 1))
     updated = prefix + START + "\n" + middle + "\n" + END + suffix
     if document != updated:
         PAGE.write_text(updated, encoding="utf-8", newline="\n")
